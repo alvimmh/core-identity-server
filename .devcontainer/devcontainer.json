@@ -9,7 +9,7 @@
 	
 	// install node/nvm in primary container cis
     "features": {
-        "ghcr.io/devcontainers/features/node:1": {}
+        "ghcr.io/devcontainers/features/node:2": {}
     },
 
 	
