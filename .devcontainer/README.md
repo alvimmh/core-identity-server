@@ -99,7 +99,7 @@ Inspect Docker network: `docker inspect <network_id>`
 
 # useful scripts
 
-Run `bash .devcontainer/scripts/remove/delete_all_docker_units.sh` to delete all
+Run `bash .devcontainer/scripts/remove/delete_docker_units.sh` to delete all
 docker units, such as, containers, images, volumes and networks.
 
 Run `bash .devcontainer/scripts/remove/hard_delete_docker_units.sh` to delete all
