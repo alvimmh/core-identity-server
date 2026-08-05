@@ -57,6 +57,9 @@ parse_json_and_create_secret() {
             local secret_file_name="${prefix}_${key^^}.txt"
             local destination_file="$destination_directory/$secret_file_name"
 
+            # ensure destination directory is created if it doesn't exist
+            mkdir -p "$destination_directory"
+
             # check if target file already exist, give warning and clear its contents
             if [ -f "$destination_file" ]; then
                 echo "Warning: '$destination_file' file already exists. Overwriting its contents."
@@ -65,18 +68,32 @@ parse_json_and_create_secret() {
                 truncate -s 0 "$destination_file"
             fi
 
-            # write to secret file, becareful not to add newline characters
-            echo -n "$value" > "$destination_file"
-
-            # create new line if this is not the first iteration
+            # write to secret file, be careful not to add newline characters
+            if printf "%s" "$value" > "$destination_file"; then
+                # create new line if this is not the first iteration
+                if [ -n "$message" ]; then
+                    message+=$'\n'
+                fi
+            
+                message+="Success: Secret file "$destination_file" created"
+            else
+                if [ -n "$message" ]; then
+                    message+=$'\n'
+                fi
+                
+                message+="Error: Failed to write to "$destination_file""
+                
+                encountered_error=1
+                break
+            fi
+        else
             if [ -n "$message" ]; then
                 message+=$'\n'
             fi
-            
-            message+="Success: Secret file "$destination_file" created"
-        else
+
             # error message to pinpoint the key-value in the json source file
             message+="Error: The value for key '$key' in section '$2' is empty."
+            
             encountered_error=1
             break
         fi
@@ -101,7 +118,9 @@ generate_secret_files()
 
     local json_section=$(read_json "$json_source" "$json_section_key")
 
-    local output_message=$(parse_json_and_create_secret "$json_section" "$json_section_key" "$destination_directory")
+    local output_message
+    
+    output_message=$(parse_json_and_create_secret "$json_section" "$json_section_key" "$destination_directory")
 
     if [ $? -ne 0 ]; then
         echo "$output_message"
@@ -126,8 +145,9 @@ create_docker_secrets()
     shift 2
     local section_keys=("$@")
 
-    output=""
-    error=0
+    local output=""
+    local error=0
+    local section
 
     for section in ${section_keys[@]}; do
         output=$(generate_secret_files "$json_source" "$section" "$destination_directory")
