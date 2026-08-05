@@ -1,12 +1,12 @@
-# Setup
+# Quick Setup
 
-## quick setup
+A step by step guide to setup the dev environment.
 
-Follow the instructions listed in the `SETUP_DEV_ENV.md` file to setup the development environment quickly.
+OS: Ubuntu 24.04.4 LTS
 
-Alternatively, follow the contents of this `README.md` file for a setup explained in detail.
 
-## configure
+
+## step 1: configure
 
 Configure settings for the application and clients inside the `src/CoreIdentityServer/Config.cs` file.
 
@@ -14,27 +14,111 @@ And set the ASPNETCORE_ENVIRONMENT (& applicationUrl for Development environment
 
 These files are included in version control and it isn't necessary to change them unless you need to change the application or client settings.
 
-## application secrets
+
+
+## step 2: application secrets
 
 Create new file `appsettings.[environment].json` according to your environment i.e., development, test or production. This new file should be based on the appsettings.json file and populate the key-values from protected sources. 
 
 * Note: Any `appsettings.[environment].json` file must never be included in the source control. They contain critical information and secrets.
 
-## signing key management
+
+
+## step 3: signing key management
 
 Download the RSA private key from protected source for the appropirate environment, rename it to remove the .txt extension and place it in `src/CoreIdentityServer/keys` directory.
 
 * Note: The contents of this directory are git ignored. The highest level of security and awareness must be maitained dealing with this key. Information on how to create this key is in the confidential source record.
 
-## setup devcontainer
 
-Setup the devcontainer with detailed instructions from the `.devcontainer/README.md` file.
-Please read the file in order to correctly use the devcontainer.
 
-## Dev Container CLI Usage
+## step 4: install docker
 
-Once you have setup the vscode devcontainer environment, and you have installed the devcontainer cli,
-run `devcontainer --help` to view all commands.
+Docker version: 5:29.7.1-1~ubuntu.24.04~noble
+
+Run command `sudo bash .devcontainer/scripts/install/install_docker.sh` to install docker, add current user to the docker group and apply the change immediately.
+
+Run `docker --version` to check if docker is installed.
+
+Then verify that Docker is running with command
+`sudo systemctl status docker`
+
+If Docker is not running, start it manually:
+`sudo systemctl start docker`
+
+You can also run a hello-world container to verify installation with command
+
+`sudo docker run hello-world`
+
+
+
+## step 5: install devcontainers cli
+
+Run command `sudo bash .devcontainer/scripts/install/install_devcontainer.sh` to install devcontainer.
+
+Then run `source ~/.bashrc` to update the current terminal's $PATH and activate the devcontainer CLI.
+
+
+
+## step 6: setup devcontainer env variables
+
+Run the bash script generate_env_variables.sh with sudo.
+
+`sudo bash .devcontainer/scripts/generate/generate_env_variables.sh`
+
+This file must remain owned by the root user for read, write and execute permission
+and the current user-group for read and write permission.
+
+Running this file creates a `.env` file with the required information from the
+`appsettings.Development.json` file.
+
+Note, these two files should not be included in version control.
+
+
+
+## step 7: setup pgadmin4 server connections
+
+Run the bash script generate_pgadmin4_server_connections.sh with sudo.
+
+`sudo bash .devcontainer/scripts/generate/generate_pgadmin4_server_connections.sh`
+
+This file must remain owned by the root user for read, write and execute permission
+and the current user-group for read and write permission.
+
+Running this file creates a `servers.json` file with the required information from the
+`appsettings.Development.json` file.
+
+Note, these two files should not be included in version control.
+
+
+
+## step 8: setup docker secrets
+
+Run the bash script generate_secrets.sh with sudo.
+
+`sudo bash .devcontainer/scripts/generate/generate_secrets.sh`
+
+This file must remain owned by the root user for read, write and execute permission
+and the current user-group for read and write permission.
+
+Running this file creates docker secret files in the `.devcontainer/secrets` directory
+with the required secrets from the `appsettings.Development.json` file.
+
+Note, the contents of the directory `.devcontainer/secrets/` should not be included in version control.
+
+
+
+## step 9: check interpolation of env variables
+
+Run `docker compose config` inside the `.devcontainer` directory
+and inspect the config to see if the environment variables are
+interpolated correctly.
+
+
+
+## step 10: devcontainer cli usage
+
+Once you have setup the vscode devcontainer extension, and you have installed the devcontainer cli, run `devcontainer --help` to view all commands.
 
 Create and run dev container: `devcontainer up`
 
@@ -43,24 +127,3 @@ Create and run dev container after deleting existing contianer: `devcontainer up
 Then attach to the container from the workspace directory in vscode.
 
 Alternatively, you can also use "Reopen in container" from vscode.
-
-## initializing and seeding databases
-
-These commands now run inside the root project directory of the primary container using the `postCreateCommand`
-lifecycle script available in the `.devcontainer/scripts/lifecycle_scripts/postcreate` directory.
-
-1. `dotnet ef database update --context ApplicationDbContext --project src/CoreIdentityServer/`
-2. `dotnet ef database update --context ConfigurationDbContext --project src/CoreIdentityServer/`
-3. `dotnet ef database update --context PersistedGrantDbContext --project src/CoreIdentityServer/`
-4. `dotnet run seed --project src/CoreIdentityServer/`
-
-# Run application
-
-Start the project by running the command `dotnet watch run --project src/CoreIdentityServer/`
-inside the root project directory of the primary container cis.
-
-Visit https://localhost:5001 to see the running application.
-
-You can also access the pgAdmin4 webserver from localhost:65050 and use the pgAdmin4 credentials to log in.
-There should be prebuilt server configurations you can use to connect to the `cis_main_database` and
-`cis_auxiliary_database` using credentials from the `appsettings.[env].json file.
