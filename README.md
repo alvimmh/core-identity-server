@@ -1,20 +1,30 @@
 # Setup
 
+## quick setup
+
+Follow the instructions listed in the `SETUP_DEV_ENV.md` file to setup the development environment quickly.
+
+Alternatively, follow the contents of this `README.md` file for a setup explained in detail.
+
 ## configure
 
-Configure settings for the application and clients inside the `src/CoreIdentityServer/Config.cs` file. And set the ASPNETCORE_ENVIRONMENT (& applicationUrl for Development environment only) in the `src/CoreIdentityServer/Properties/launchSettings.json` file.
+Configure settings for the application and clients inside the `src/CoreIdentityServer/Config.cs` file.
 
-## secrets
+And set the ASPNETCORE_ENVIRONMENT (& applicationUrl for Development environment only) in the `src/CoreIdentityServer/Properties/launchSettings.json` file.
 
-Add required secrets from protected sources for the keys in appsettings.[environment].json based on the current environment.
+These files are included in version control and it isn't necessary to change them unless you need to change the application or client settings.
 
-* Note: The files `appsettings.Development.json` and `appsettings.Production.json` must never be included in the source control.
+## application secrets
+
+Create new file `appsettings.[environment].json` according to your environment i.e., development, test or production. This new file should be based on the appsettings.json file and populate the key-values from protected sources. 
+
+* Note: Any `appsettings.[environment].json` file must never be included in the source control. They contain critical information and secrets.
 
 ## signing key management
 
-Download the RSA private key from confidential source for the appropirate environment, rename it to remove the .txt extension and place it in src/CoreIdentityServer/keys directory.
+Download the RSA private key from protected source for the appropirate environment, rename it to remove the .txt extension and place it in `src/CoreIdentityServer/keys` directory.
 
-The contents of this directory are git ignored. The highest level of security and awareness must be maitained dealing with this key. Information on how to create this key is in the confidential source record.
+* Note: The contents of this directory are git ignored. The highest level of security and awareness must be maitained dealing with this key. Information on how to create this key is in the confidential source record.
 
 ## setup devcontainer
 
@@ -30,9 +40,9 @@ Create and run dev container: `devcontainer up`
 
 Create and run dev container after deleting existing contianer: `devcontainer up --remove-existing-container`
 
-Open the container in vscode: `devcontainer open`
+Then attach to the container from the workspace directory in vscode.
 
-Alternatively, you can alse use "Reopen in container" from vscode.
+Alternatively, you can also use "Reopen in container" from vscode.
 
 ## initializing and seeding databases
 
